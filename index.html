@@ -110,9 +110,9 @@ $('#f').onchange=async function(e){
       if(!nm){if(!prev)return;var c0=prev}else{
         var id=hid(nm),c0=map[id];
         if(!c0){c0=map[id]={id:id,name:nm,loc:'',contact:'',phone:'',items:[],log:[],manual:false};n++}
-        if(K.l&&r[K.l])c0.loc=String(r[K.l]).trim();
-        if(K.c&&r[K.c])c0.contact=String(r[K.c]).trim();
-        if(K.p&&r[K.p])c0.phone=String(r[K.p]).trim();
+        if(K.l&&r[K.l]&&!c0.loc)c0.loc=String(r[K.l]).trim();
+        if(K.c&&r[K.c]&&!c0.contact)c0.contact=String(r[K.c]).trim();
+        if(K.p&&r[K.p]&&!c0.phone)c0.phone=String(r[K.p]).trim();
         prev=c0;
       }
       var it={d:K.d?pd(r[K.d]):'',p:K.i?String(r[K.i]).trim():'',a:K.a?(parseFloat(String(r[K.a]).replace(/,/g,''))||0):0};
@@ -172,7 +172,7 @@ function render(){
     '<div class="mu" style="margin-top:6px">'+(c.last?'آخر شراء: '+c.last+' ('+dif(today,c.last)+' يوم) · ':'')+c.items.length+' عملية · مجموع '+tot.toLocaleString('en-US')+(c.items.length>1&&c.last?' · دورته تقريباً كل '+c.gap+' يوم':'')+'</div>'+
     (last&&last.p?'<div class="mu">آخر مادة: '+esc(last.p)+'</div>':'')+
     (c.log.length?'<div class="mu">آخر تواصل: '+esc(c.log[c.log.length-1].d)+(c.log[c.log.length-1].n?' — '+esc(c.log[c.log.length-1].n):'')+'</div>':'')+
-    '<div class="act">'+(w?'<a class="btn" href="tel:+'+w+'">اتصال</a><a class="btn" target="_blank" rel="noopener" href="https://wa.me/'+w+'">واتساب</a>':'')+'<button class="p" data-do="'+c.id+'">تم التواصل</button><button data-ar="'+c.id+'">أرشفة</button><button data-ig="'+c.id+'">لا تتواصل</button></div></div>';
+    '<div class="act">'+(w?'<a class="btn" href="tel:+'+w+'">اتصال</a><a class="btn" target="_blank" rel="noopener" href="https://wa.me/'+w+'">واتساب</a>':'<button data-ed="'+c.id+'">+ أضف رقم</button>')+'<button class="p" data-do="'+c.id+'">تم التواصل</button><button data-ar="'+c.id+'">أرشفة</button><button data-ig="'+c.id+'">لا تتواصل</button>'+(w?'<button data-ed="'+c.id+'">تعديل</button>':'')+'</div></div>';
   }).join('');
 }
 function renderQ(q){
@@ -185,7 +185,7 @@ function renderQ(q){
     return '<div class="card"><div class="row"><div><div class="nm">'+esc(x.cust)+'</div><div class="mu">'+esc(x.ref)+(cu&&cu.contact?' · '+esc(cu.contact):'')+'</div></div><span class="b '+cls+'">'+lab+'</span></div>'+
     '<div class="mu" style="margin-top:6px">'+(x.date?'مقدم قبل '+dif(today,x.date)+' يوم · ':'')+'المبلغ '+x.amt.toLocaleString('en-US')+'</div>'+
     (lg?'<div class="mu">آخر متابعة: '+esc(lg.d)+(lg.n?' — '+esc(lg.n):'')+'</div>':'')+
-    '<div class="act">'+(w?'<a class="btn" href="tel:+'+w+'">اتصال</a><a class="btn" target="_blank" rel="noopener" href="https://wa.me/'+w+'">واتساب</a>':'')+'<button class="p" data-q="'+x.id+'">تمت المتابعة</button><button data-w="'+x.id+'">انقبل ✅</button><button data-l="'+x.id+'">انرفض ❌</button></div></div>';
+    '<div class="act">'+(w?'<a class="btn" href="tel:+'+w+'">اتصال</a><a class="btn" target="_blank" rel="noopener" href="https://wa.me/'+w+'">واتساب</a>':(cu?'<button data-ed="'+cu.id+'">+ أضف رقم</button>':''))+'<button class="p" data-q="'+x.id+'">تمت المتابعة</button><button data-w="'+x.id+'">انقبل ✅</button><button data-l="'+x.id+'">انرفض ❌</button></div></div>';
   }).join('');
 }
 function renderA(q){
@@ -196,6 +196,12 @@ function renderA(q){
   if(cs.length)h+='<div class="mu">زبائن مؤرشفون ('+cs.length+')</div>'+cs.map(function(c){return '<div class="card"><div class="row"><div class="nm">'+esc(c.name)+'</div>'+(c.ign?'<span class="b od">لا تواصل</span>':'')+'</div><div class="mu">'+esc([c.contact,c.loc].filter(Boolean).join(' · '))+'</div>'+(c.ign&&c.ignNote?'<div class="mu">السبب: '+esc(c.ignNote)+'</div>':'')+(c.log.length?'<div class="mu">'+c.log.length+' تواصل مسجل · آخرها '+esc(c.log[c.log.length-1].d)+'</div>':'')+'<div class="act"><button class="p" data-rs="'+c.id+'">استرجاع</button></div></div>'}).join('');
   if(qs.length)h+='<div class="mu" style="margin-top:12px">عروض منتهية ('+qs.length+')</div>'+qs.map(function(x){return '<div class="card"><div class="row"><div><div class="nm">'+esc(x.cust)+'</div><div class="mu">'+esc(x.ref)+' · '+x.amt.toLocaleString('en-US')+'</div></div><span class="b '+(x.status==='won'?'up':'od')+'">'+(x.status==='won'?'انقبل':'انرفض')+'</span></div><div class="act"><button class="p" data-rq="'+x.id+'">إعادة فتح العرض</button></div></div>'}).join('');
   $('#list').innerHTML=h;
+}
+function edAct(id){
+  var c=C.filter(function(z){return z.id===id})[0];if(!c)return;
+  sheet('<div class="nm">'+esc(c.name)+'</div><input id="e1" inputmode="tel" placeholder="رقم الهاتف" value="'+esc(c.phone)+'"><input id="e2" placeholder="اسم الشخص" value="'+esc(c.contact)+'"><input id="e3" placeholder="المحافظة" value="'+esc(c.loc)+'"><div class="act"><button class="p" id="ok">حفظ</button><button id="no">إلغاء</button></div>');
+  $('#no').onclick=closeS;
+  $('#ok').onclick=async function(){c.phone=$('#e1').value.trim();c.contact=$('#e2').value.trim();c.loc=$('#e3').value.trim();closeS();render();msg('تم الحفظ ✓');await save(c)};
 }
 function ig(n){return C.some(function(c){return c.ign&&c.name===n})}
 function igAct(id){
@@ -222,7 +228,7 @@ function sheet(h){$('#sh').innerHTML=h;$('#ov').classList.add('on')}
 function closeS(){$('#ov').classList.remove('on')}
 $('#ov').onclick=function(e){if(e.target===$('#ov'))closeS()};
 $('#list').onclick=function(e){
-  var tb=e.target.closest?e.target.closest('button,a'):null;var ds=(tb&&tb.dataset)||{};if(ds.ig){igAct(ds.ig);return}if(ds.ar||ds.rs||ds.rq){aAct(ds);return}if(ds.q||ds.w||ds.l){qAct(ds);return}var id=ds.do;if(!id)return;
+  var tb=e.target.closest?e.target.closest('button,a'):null;var ds=(tb&&tb.dataset)||{};if(ds.ed){edAct(ds.ed);return}if(ds.ig){igAct(ds.ig);return}if(ds.ar||ds.rs||ds.rq){aAct(ds);return}if(ds.q||ds.w||ds.l){qAct(ds);return}var id=ds.do;if(!id)return;
   var c=C.filter(function(x){return x.id===id})[0];
   sheet('<div class="nm">'+esc(c.name)+'</div><input id="nt" placeholder="ملاحظة عن المكالمة (اختياري)"><div class="mu">موعد التواصل القادم:</div><select id="dy"><option value="3">بعد 3 أيام</option><option value="7">بعد أسبوع</option><option value="14">بعد أسبوعين</option><option value="30" selected>بعد شهر</option><option value="60">بعد شهرين</option><option value="90">بعد 3 شهور</option></select><div class="act"><button class="p" id="ok">حفظ</button><button id="no">إلغاء</button></div>');
   $('#no').onclick=closeS;
